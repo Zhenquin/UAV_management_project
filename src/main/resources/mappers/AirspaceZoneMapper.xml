@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.uav_management.mapper.AirspaceZoneMapper">
+    <resultMap id="airspaceZoneMap" type="com.uav.uav_management.entity.AirspaceZone">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="geom" property="geom" typeHandler="com.uav.uav_management.typehandler.GeometryTypeHandler"/>
+        <result column="min_alt" property="minAlt"/>
+        <result column="max_alt" property="maxAlt"/>
+        <result column="application_status" property="applicationStatus"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="airspaceZoneMap">
+        SELECT * FROM airspace_zone
+    </select>
+
+    <select id="findById" resultMap="airspaceZoneMap">
+        SELECT * FROM airspace_zone WHERE id = #{id}
+    </select>
+
+    <select id="findByName" resultMap="airspaceZoneMap">
+        SELECT * FROM airspace_zone WHERE name = #{name}
+    </select>
+
+    <select id="findByApplicationStatus" resultMap="airspaceZoneMap">
+        SELECT * FROM airspace_zone WHERE application_status = #{status}
+    </select>
+
+    <insert id="insert" parameterType="com.uav.uav_management.entity.AirspaceZone" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO airspace_zone (name, geom, min_alt, max_alt, application_status, create_time)
+        VALUES (#{name}, #{geom,typeHandler=com.uav.uav_management.typehandler.GeometryTypeHandler}, #{minAlt}, #{maxAlt}, #{applicationStatus}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.uav.uav_management.entity.AirspaceZone">
+        UPDATE airspace_zone
+        SET name = #{name}, geom = #{geom,typeHandler=com.uav.uav_management.typehandler.GeometryTypeHandler},
+            min_alt = #{minAlt}, max_alt = #{maxAlt}, application_status = #{applicationStatus}, create_time = #{createTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM airspace_zone WHERE id = #{id}
+    </delete>
+</mapper>

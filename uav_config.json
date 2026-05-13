@@ -1,0 +1,16 @@
+[
+  {
+    "uavId": "UAV-ALPHA-001",
+    "uavModel": "DJI-M300-RTK",
+    "missionId": "MISSION-2026-001",
+    "initialBattery": 100,
+    "speed": 10.5
+  },
+  {
+    "uavId": "UAV-BETA-002",
+    "uavModel": "FPV-CUSTOM-X",
+    "missionId": "MISSION-2026-002",
+    "initialBattery": 95,
+    "speed": 15.0
+  }
+]

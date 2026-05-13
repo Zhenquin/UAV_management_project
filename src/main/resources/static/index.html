@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无人机数据监控 - WebSocket 测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .control-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-connect {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-connect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-connect:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-disconnect {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-subscribe {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-clear {
+            background: #6c757d;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-connected {
+            background: #28a745;
+            box-shadow: 0 0 10px #28a745;
+        }
+
+        .status-disconnected {
+            background: #dc3545;
+            box-shadow: 0 0 10px #dc3545;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .message-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h2 {
+            color: #333;
+            font-size: 1.3em;
+        }
+
+        .message-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .messages-container {
+            max-height: 500px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .message-item {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 0 8px 8px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message-time {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .message-content {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+
+        .drones-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .drone-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            min-width: 180px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .drone-card h3 {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .drone-card p {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin: 5px 0;
+        }
+
+        .drone-card .last-update {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            font-size: 0.75em;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚁 无人机数据监控</h1>
+            <p>WebSocket 实时数据订阅测试</p>
+        </div>
+
+        <div class="control-panel">
+            <div class="control-row">
+                <div class="input-group">
+                    <label>WebSocket 地址</label>
+                    <input type="text" id="wsUrl" value="ws://localhost:8080/ws">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 28px;">
+                    <button class="btn-connect" id="btnConnect" onclick="connect()">连接</button>
+                    <button class="btn-disconnect" id="btnDisconnect" onclick="disconnect()" disabled>断开</button>
+                </div>
+            </div>
+            <div class="control-row">
+                <div class="input-group">
+                    <label>订阅主题</label>
+                    <input type="text" id="subscribeTopic" value="/topic/uav/all/data">
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 28px;">
+                    <button class="btn-subscribe" id="btnSubscribe" onclick="subscribe()" disabled>订阅</button>
+                    <button class="btn-clear" onclick="clearMessages()">清空消息</button>
+                </div>
+            </div>
+            <div class="status-text">
+                <span class="status-indicator status-disconnected" id="statusIndicator"></span>
+                <span id="statusText">未连接</span>
+            </div>
+        </div>
+
+        <div class="message-panel">
+            <div class="panel-header">
+                <h2>📨 接收的消息</h2>
+                <span class="message-count" id="messageCount">0 条消息</span>
+            </div>
+            <div class="messages-container" id="messagesContainer"></div>
+            <div class="drones-list" id="dronesList"></div>
+        </div>
+    </div>
+
+    <!-- 引入 SockJS 和 STOMP 客户端库 -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.5.1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+    <script>
+        let stompClient = null;
+        let subscriptions = [];
+        let messageCount = 0;
+        let dronesData = {};
+
+        function setConnected(connected) {
+            document.getElementById('btnConnect').disabled = connected;
+            document.getElementById('btnDisconnect').disabled = !connected;
+            document.getElementById('btnSubscribe').disabled = !connected;
+            document.getElementById('statusIndicator').className = connected ? 'status-indicator status-connected' : 'status-indicator status-disconnected';
+            document.getElementById('statusText').textContent = connected ? '已连接' : '未连接';
+        }
+
+        function connect() {
+            const url = document.getElementById('wsUrl').value;
+            const socket = new SockJS(url.replace('ws://', 'http://').replace('wss://', 'https://'));
+            stompClient = Stomp.over(socket);
+
+            stompClient.connect({}, (frame) => {
+                console.log('已连接:', frame);
+                setConnected(true);
+                addMessage('系统', '连接成功: ' + frame, 'info');
+            }, (error) => {
+                console.error('连接失败:', error);
+                addMessage('系统', '连接失败: ' + error, 'error');
+                setConnected(false);
+            });
+        }
+
+        function disconnect() {
+            if (stompClient !== null) {
+                subscriptions.forEach(sub => sub.unsubscribe());
+                subscriptions = [];
+                stompClient.disconnect(() => {
+                    console.log('已断开连接');
+                    setConnected(false);
+                    addMessage('系统', '已断开连接', 'info');
+                });
+                stompClient = null;
+            }
+        }
+
+        function subscribe() {
+            const topic = document.getElementById('subscribeTopic').value;
+            if (!topic) {
+                alert('请输入订阅主题');
+                return;
+            }
+
+            const subscription = stompClient.subscribe(topic, (message) => {
+                try {
+                    const data = JSON.parse(message.body);
+                    addMessage(data.uavSn || '未知', JSON.stringify(data, null, 2), 'data');
+                    
+                    if (data.uavSn) {
+                        dronesData[data.uavSn] = {
+                            data: data,
+                            lastUpdate: new Date().toLocaleTimeString()
+                        };
+                        updateDronesList();
+                    }
+                } catch (e) {
+                    addMessage('解析错误', message.body, 'error');
+                }
+            });
+
+            subscriptions.push(subscription);
+            addMessage('系统', '订阅成功: ' + topic, 'info');
+        }
+
+        function addMessage(sender, content, type) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message-item';
+
+            const time = new Date().toLocaleTimeString();
+
+            messageDiv.innerHTML = `
+                <div class="message-time">
+                    <strong>[${sender}]</strong> ${time}
+                </div>
+                <div class="message-content">${content}</div>
+            `;
+
+            container.insertBefore(messageDiv, container.firstChild);
+            messageCount++;
+            document.getElementById('messageCount').textContent = messageCount + ' 条消息';
+        }
+
+        function updateDronesList() {
+            const container = document.getElementById('dronesList');
+            container.innerHTML = '';
+
+            Object.keys(dronesData).forEach(uavSn => {
+                const drone = dronesData[uavSn];
+                const data = drone.data;
+
+                const card = document.createElement('div');
+                card.className = 'drone-card';
+                card.innerHTML = `
+                    <h3>🚁 ${data.uavSn}</h3>
+                    <p>📍 纬度: ${data.latitude}</p>
+                    <p>📍 经度: ${data.longitude}</p>
+                    <p>⬆️ 高度: ${data.altitude} m</p>
+                    <p>🔋 电量: ${data.battery || 'N/A'}</p>
+                    <p>🚀 速度: ${data.flightSpeed || 'N/A'} m/s</p>
+                    <div class="last-update">最后更新: ${drone.lastUpdate}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function clearMessages() {
+            document.getElementById('messagesContainer').innerHTML = '';
+            document.getElementById('dronesList').innerHTML = '';
+            messageCount = 0;
+            dronesData = {};
+            document.getElementById('messageCount').textContent = '0 条消息';
+        }
+
+        window.onbeforeunload = () => {
+            disconnect();
+        };
+    </script>
+</body>
+</html>

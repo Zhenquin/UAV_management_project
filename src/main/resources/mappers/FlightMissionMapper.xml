@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.uav_management.mapper.FlightMissionMapper">
+    <resultMap id="flightMissionMap" type="com.uav.uav_management.entity.FlightMission">
+        <id column="id" property="id"/>
+        <result column="mission_name" property="missionName"/>
+        <result column="creator_id" property="creatorId"/>
+        <result column="waypoints" property="waypoints" typeHandler="com.uav.uav_management.typehandler.WaypointListTypeHandler"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="flightMissionMap">
+        SELECT * FROM flight_mission
+    </select>
+
+    <select id="findById" resultMap="flightMissionMap">
+        SELECT * FROM flight_mission WHERE id = #{id}
+    </select>
+
+    <select id="findByCreatorId" resultMap="flightMissionMap">
+        SELECT * FROM flight_mission WHERE creator_id = #{creatorId}
+    </select>
+
+    <select id="findByMissionName" resultMap="flightMissionMap">
+        SELECT * FROM flight_mission WHERE mission_name = #{missionName}
+    </select>
+
+    <select id="findAirspaceIdsByMissionId" resultType="java.lang.Long">
+        SELECT airspace_id FROM mission_airspace WHERE mission_id = #{missionId}
+    </select>
+
+    <insert id="insert" parameterType="com.uav.uav_management.entity.FlightMission" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO flight_mission (mission_name, creator_id, waypoints, create_time)
+        VALUES (#{missionName}, #{creatorId}, #{waypoints,typeHandler=com.uav.uav_management.typehandler.WaypointListTypeHandler}, #{createTime})
+    </insert>
+
+    <insert id="insertMissionAirspace">
+        INSERT INTO mission_airspace (mission_id, airspace_id) VALUES (#{missionId}, #{airspaceId})
+    </insert>
+
+    <update id="update" parameterType="com.uav.uav_management.entity.FlightMission">
+        UPDATE flight_mission
+        SET mission_name = #{missionName}, creator_id = #{creatorId},
+            waypoints = #{waypoints,typeHandler=com.uav.uav_management.typehandler.WaypointListTypeHandler},
+            create_time = #{createTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM flight_mission WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteMissionAirspace" parameterType="java.lang.Long">
+        DELETE FROM mission_airspace WHERE mission_id = #{missionId}
+    </delete>
+</mapper>

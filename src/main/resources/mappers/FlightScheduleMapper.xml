@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.uav_management.mapper.FlightScheduleMapper">
+    <resultMap id="flightScheduleMap" type="com.uav.uav_management.entity.FlightSchedule">
+        <id column="id" property="id"/>
+        <result column="mission_id" property="missionId"/>
+        <result column="uav_id" property="uavId"/>
+        <result column="pilot_id" property="pilotId"/>
+        <result column="application_id" property="applicationId"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="flightScheduleMap">
+        SELECT * FROM flight_schedule
+    </select>
+
+    <select id="findById" resultMap="flightScheduleMap">
+        SELECT * FROM flight_schedule WHERE id = #{id}
+    </select>
+
+    <select id="findByMissionId" resultMap="flightScheduleMap">
+        SELECT * FROM flight_schedule WHERE mission_id = #{missionId}
+    </select>
+
+    <select id="findByUavId" resultMap="flightScheduleMap">
+        SELECT * FROM flight_schedule WHERE uav_id = #{uavId}
+    </select>
+
+    <select id="findByPilotId" resultMap="flightScheduleMap">
+        SELECT * FROM flight_schedule WHERE pilot_id = #{pilotId}
+    </select>
+
+    <insert id="insert" parameterType="com.uav.uav_management.entity.FlightSchedule" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO flight_schedule (mission_id, uav_id, pilot_id, application_id, start_time, end_time, status)
+        VALUES (#{missionId}, #{uavId}, #{pilotId}, #{applicationId}, #{startTime}, #{endTime}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.uav.uav_management.entity.FlightSchedule">
+        UPDATE flight_schedule
+        SET mission_id = #{missionId}, uav_id = #{uavId}, pilot_id = #{pilotId}, application_id = #{applicationId},
+            start_time = #{startTime}, end_time = #{endTime}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM flight_schedule WHERE id = #{id}
+    </delete>
+</mapper>

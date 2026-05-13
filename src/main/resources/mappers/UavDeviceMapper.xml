@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.uav_management.mapper.UavDeviceMapper">
+    <resultMap id="uavMap" type="com.uav.uav_management.entity.UavDevice">
+        <id column="id" property="id"/>
+        <result column="uav_sn" property="uavSn"/>
+        <result column="model" property="model"/>
+        <result column="owner_id" property="ownerId"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="uavMap">
+        SELECT * FROM uav_device
+    </select>
+
+    <select id="findById" resultMap="uavMap">
+        SELECT * FROM uav_device WHERE id = #{id}
+    </select>
+
+    <select id="findByUavSn" resultMap="uavMap">
+        SELECT * FROM uav_device WHERE uav_sn = #{uavSn}
+    </select>
+
+    <select id="findByOwnerId" resultMap="uavMap">
+        SELECT * FROM uav_device WHERE owner_id = #{ownerId}
+    </select>
+
+    <insert id="insert" parameterType="com.uav.uav_management.entity.UavDevice" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO uav_device (uav_sn, model, owner_id, status)
+        VALUES (#{uavSn}, #{model}, #{ownerId}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.uav.uav_management.entity.UavDevice">
+        UPDATE uav_device
+        SET uav_sn = #{uavSn}, model = #{model}, owner_id = #{ownerId}, status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM uav_device WHERE id = #{id}
+    </delete>
+</mapper>

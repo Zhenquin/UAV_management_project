@@ -1,0 +1,172 @@
+[
+  {
+    "missionId": "MISSION-2026-001",
+    "missionName": "校区常规巡检",
+    "waypoints": [
+      {
+        "order": 1,
+        "lng": 115.8234,
+        "lat": 28.6541,
+        "alt": 0.0,
+        "action": "TAKEOFF"
+      },
+      {
+        "order": 2,
+        "lng": 115.825,
+        "lat": 28.656,
+        "alt": 50.0,
+        "action": "WAYPOINT"
+      },
+      {
+        "order": 3,
+        "lng": 115.828,
+        "lat": 28.658,
+        "alt": 50.0,
+        "action": "HOVER"
+      },
+      {
+        "order": 4,
+        "lng": 115.83,
+        "lat": 28.655,
+        "alt": 0.0,
+        "action": "LAND"
+      }
+    ]
+  },
+  {
+    "missionId": "MISSION-2026-002",
+    "missionName": "高新区电力塔巡视",
+    "waypoints": [
+      {
+        "order": 1,
+        "lng": 115.8556,
+        "lat": 28.6678,
+        "alt": 0.0,
+        "action": "TAKEOFF"
+      },
+      {
+        "order": 2,
+        "lng": 115.86,
+        "lat": 28.67,
+        "alt": 80.0,
+        "action": "WAYPOINT"
+      },
+      {
+        "order": 3,
+        "lng": 115.865,
+        "lat": 28.675,
+        "alt": 80.0,
+        "action": "PHOTO"
+      },
+      {
+        "order": 4,
+        "lng": 115.8556,
+        "lat": 28.6678,
+        "alt": 0.0,
+        "action": "LAND"
+      }
+    ]
+  },
+  {
+    "missionId": "MISSION-2026-003",
+    "missionName": "红谷滩交通流量监测",
+    "waypoints": [
+      {
+        "order": 1,
+        "lng": 115.8912,
+        "lat": 28.6912,
+        "alt": 0.0,
+        "action": "TAKEOFF"
+      },
+      {
+        "order": 2,
+        "lng": 115.895,
+        "lat": 28.695,
+        "alt": 100.0,
+        "action": "WAYPOINT"
+      },
+      {
+        "order": 3,
+        "lng": 115.9,
+        "lat": 28.7,
+        "alt": 100.0,
+        "action": "WAYPOINT"
+      },
+      {
+        "order": 4,
+        "lng": 115.8912,
+        "lat": 28.6912,
+        "alt": 0.0,
+        "action": "LAND"
+      }
+    ]
+  },
+  {
+    "missionId": "MISSION-2026-004",
+    "missionName": "鄱阳湖水质采样辅助",
+    "waypoints": [
+      {
+        "order": 1,
+        "lng": 116.0051,
+        "lat": 29.0051,
+        "alt": 0.0,
+        "action": "TAKEOFF"
+      },
+      {
+        "order": 2,
+        "lng": 116.01,
+        "lat": 29.01,
+        "alt": 120.0,
+        "action": "WAYPOINT"
+      },
+      {
+        "order": 3,
+        "lng": 116.015,
+        "lat": 29.015,
+        "alt": 120.0,
+        "action": "PHOTO"
+      },
+      {
+        "order": 4,
+        "lng": 116.02,
+        "lat": 29.005,
+        "alt": 0.0,
+        "action": "LAND"
+      }
+    ]
+  },
+  {
+    "missionId": "MISSION-2026-005",
+    "missionName": "经开区园区安防巡逻",
+    "waypoints": [
+      {
+        "order": 1,
+        "lng": 115.8123,
+        "lat": 28.6432,
+        "alt": 0.0,
+        "action": "TAKEOFF"
+      },
+      {
+        "order": 2,
+        "lng": 115.815,
+        "lat": 28.645,
+        "alt": 60.0,
+        "action": "WAYPOINT"
+      },
+      {
+        "order": 3,
+        "lng": 115.818,
+        "lat": 28.648,
+        "alt": 60.0,
+        "action": "HOVER"
+      },
+      {
+        "order": 4,
+        "lng": 115.8123,
+        "lat": 28.6432,
+        "alt": 0.0,
+        "action": "LAND"
+      }
+    ]
+  }
+]
