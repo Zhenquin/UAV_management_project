@@ -1,11 +1,16 @@
 package com.uav.uav_management.service.impl;
 
+import com.uav.uav_management.dto.AirspaceZoneDTO;
 import com.uav.uav_management.entity.AirspaceZone;
 import com.uav.uav_management.mapper.AirspaceZoneMapper;
 import com.uav.uav_management.service.AirspaceZoneService;
+import org.locationtech.jts.geom.Geometry;
+import org.locationtech.jts.io.geojson.GeoJsonWriter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class AirspaceZoneServiceImpl implements AirspaceZoneService {
@@ -46,5 +51,35 @@ public class AirspaceZoneServiceImpl implements AirspaceZoneService {
     @Override
     public boolean deleteById(Long id) {
         return airspaceZoneMapper.deleteById(id) > 0;
+    }
+
+    private AirspaceZoneDTO convertToDTO(AirspaceZone zone) {
+        AirspaceZoneDTO dto = new AirspaceZoneDTO();
+        dto.setId(zone.getId());
+        dto.setName(zone.getName());
+        
+        if (zone.getGeom() != null) {
+            GeoJsonWriter writer = new GeoJsonWriter();
+            dto.setGeojson(writer.write(zone.getGeom()));
+        }
+        
+        dto.setMinAlt(zone.getMinAlt());
+        dto.setMaxAlt(zone.getMaxAlt());
+        dto.setApplicationStatus(zone.getApplicationStatus().name());
+        dto.setCreateTime(zone.getCreateTime() != null ? zone.getCreateTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) : null);
+        return dto;
+    }
+
+    @Override
+    public List<AirspaceZoneDTO> findAllWithGeoJson() {
+        return findAll().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public AirspaceZoneDTO findByIdWithGeoJson(Long id) {
+        AirspaceZone zone = findById(id);
+        return zone != null ? convertToDTO(zone) : null;
     }
 }

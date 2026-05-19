@@ -1,6 +1,5 @@
 <template>
   <div class="uav-management">
-    <!-- 页面标题 -->
     <div class="page-header">
       <div>
         <h1 class="page-title">无人机管理</h1>
@@ -18,7 +17,6 @@
       </div>
     </div>
 
-    <!-- 统计卡片 -->
     <div class="stats-grid">
       <div class="stat-card" v-for="stat in statistics" :key="stat.label">
         <div class="stat-icon" :style="{ background: stat.bgColor }">
@@ -33,12 +31,11 @@
       </div>
     </div>
 
-    <!-- 筛选和搜索 -->
     <div class="filter-container">
       <div class="filter-left">
         <el-input
           v-model="searchQuery"
-          placeholder="搜索无人机编号或名称..."
+          placeholder="搜索无人机编号..."
           size="large"
           style="width: 320px"
           clearable
@@ -56,21 +53,8 @@
           clearable
         >
           <el-option label="全部状态" value="" />
-          <el-option label="在线" value="online" />
-          <el-option label="离线" value="offline" />
-          <el-option label="维护中" value="maintenance" />
-        </el-select>
-        <el-select
-          v-model="filterType"
-          placeholder="类型筛选"
-          size="large"
-          style="width: 160px"
-          clearable
-        >
-          <el-option label="全部类型" value="" />
-          <el-option label="多旋翼" value="multirotor" />
-          <el-option label="固定翼" value="fixedwing" />
-          <el-option label="直升机" value="helicopter" />
+          <el-option label="闲置中" value="IDLE" />
+          <el-option label="使用中" value="IN_USE" />
         </el-select>
       </div>
       <div class="filter-right">
@@ -89,43 +73,30 @@
       </div>
     </div>
 
-    <!-- 卡片视图 -->
     <div v-if="viewMode === 'card'" class="card-grid">
       <div class="uav-card" v-for="uav in filteredUavs" :key="uav.id">
         <div class="card-header">
           <div class="uav-avatar">
             <el-icon :size="40" color="#409eff"><Cpu /></el-icon>
           </div>
-          <div class="status-badge" :class="uav.status">
+          <div class="status-badge" :class="uav.status.toLowerCase()">
             <span class="status-dot"></span>
             {{ getStatusText(uav.status) }}
           </div>
         </div>
         
         <div class="card-body">
-          <h3 class="uav-name">{{ uav.name }}</h3>
-          <div class="uav-id">编号: {{ uav.code }}</div>
+          <h3 class="uav-name">{{ uav.model }}</h3>
+          <div class="uav-id">编号: {{ uav.uavSn }}</div>
           
           <div class="info-grid">
             <div class="info-item">
-              <span class="info-label">类型</span>
-              <span class="info-value">{{ getTypeText(uav.type) }}</span>
+              <span class="info-label">所有者ID</span>
+              <span class="info-value">{{ uav.ownerId || '-' }}</span>
             </div>
             <div class="info-item">
-              <span class="info-label">电池</span>
-              <el-progress
-                :percentage="uav.battery"
-                :color="getBatteryColor(uav.battery)"
-                :stroke-width="6"
-              />
-            </div>
-            <div class="info-item">
-              <span class="info-label">飞行时长</span>
-              <span class="info-value">{{ uav.flightHours }}h</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">最后在线</span>
-              <span class="info-value">{{ uav.lastOnline }}</span>
+              <span class="info-label">创建时间</span>
+              <span class="info-value">{{ formatTime(uav.createTime) }}</span>
             </div>
           </div>
         </div>
@@ -147,7 +118,6 @@
       </div>
     </div>
 
-    <!-- 表格视图 -->
     <div v-else class="table-container">
       <el-table
         :data="filteredUavs"
@@ -156,37 +126,23 @@
         v-loading="tableLoading"
       >
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="code" label="设备编号" width="140">
+        <el-table-column prop="id" label="ID" width="80" />
+        <el-table-column prop="uavSn" label="设备编号" width="140">
           <template #default="{ row }">
-            <span class="code-text">{{ row.code }}</span>
+            <span class="code-text">{{ row.uavSn }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="name" label="无人机名称" min-width="150" />
-        <el-table-column prop="type" label="类型" width="120">
-          <template #default="{ row }">
-            <el-tag size="small">{{ getTypeText(row.type) }}</el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="model" label="型号" min-width="150" />
+        <el-table-column prop="ownerId" label="所有者ID" width="100" />
+        <el-table-column prop="status" label="状态" width="120">
           <template #default="{ row }">
             <div class="status-cell">
-              <span class="status-dot" :class="row.status"></span>
+              <span class="status-dot" :class="row.status.toLowerCase()"></span>
               {{ getStatusText(row.status) }}
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="battery" label="电池" width="120">
-          <template #default="{ row }">
-            <el-progress
-              :percentage="row.battery"
-              :color="getBatteryColor(row.battery)"
-              :stroke-width="8"
-            />
-          </template>
-        </el-table-column>
-        <el-table-column prop="flightHours" label="飞行时长(h)" width="100" />
-        <el-table-column prop="location" label="当前位置" min-width="150" />
-        <el-table-column prop="lastOnline" label="最后在线" width="160" />
+        <el-table-column prop="createTime" label="创建时间" width="180" />
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="handleView(row)">
@@ -204,13 +160,24 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <div class="pagination-container">
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          :total="totalUavs"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </div>
 
-    <!-- 添加/编辑对话框 -->
     <el-dialog
       v-model="dialogVisible"
       :title="dialogType === 'add' ? '添加无人机' : '编辑无人机'"
-      width="600px"
+      width="500px"
       :close-on-click-modal="false"
     >
       <el-form
@@ -219,47 +186,20 @@
         :rules="uavRules"
         label-width="100px"
       >
-        <el-form-item label="设备编号" prop="code">
-          <el-input v-model="uavForm.code" placeholder="请输入设备编号" />
-        </el-form-item>
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="uavForm.name" placeholder="请输入无人机名称" />
-        </el-form-item>
-        <el-form-item label="类型" prop="type">
-          <el-select v-model="uavForm.type" placeholder="请选择类型" style="width: 100%">
-            <el-option label="多旋翼" value="multirotor" />
-            <el-option label="固定翼" value="fixedwing" />
-            <el-option label="直升机" value="helicopter" />
-          </el-select>
+        <el-form-item label="设备编号" prop="uavSn">
+          <el-input v-model="uavForm.uavSn" placeholder="请输入设备编号" />
         </el-form-item>
         <el-form-item label="型号" prop="model">
           <el-input v-model="uavForm.model" placeholder="请输入型号" />
         </el-form-item>
-        <el-form-item label="制造商" prop="manufacturer">
-          <el-input v-model="uavForm.manufacturer" placeholder="请输入制造商" />
-        </el-form-item>
-        <el-form-item label="最大载荷" prop="maxPayload">
-          <el-input-number v-model="uavForm.maxPayload" :min="0" :step="0.1" style="width: 100%" />
-          <span style="margin-left: 10px">kg</span>
-        </el-form-item>
-        <el-form-item label="最大航程" prop="maxRange">
-          <el-input-number v-model="uavForm.maxRange" :min="0" :step="1" style="width: 100%" />
-          <span style="margin-left: 10px">km</span>
+        <el-form-item label="所有者ID" prop="ownerId">
+          <el-input-number v-model="uavForm.ownerId" :min="0" style="width: 100%" />
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-select v-model="uavForm.status" placeholder="请选择状态" style="width: 100%">
-            <el-option label="在线" value="online" />
-            <el-option label="离线" value="offline" />
-            <el-option label="维护中" value="maintenance" />
+            <el-option label="闲置中" value="IDLE" />
+            <el-option label="使用中" value="IN_USE" />
           </el-select>
-        </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input
-            v-model="uavForm.remark"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入备注信息"
-          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -268,7 +208,6 @@
       </template>
     </el-dialog>
 
-    <!-- 详情对话框 -->
     <el-dialog
       v-model="viewDialogVisible"
       title="无人机详情"
@@ -280,9 +219,9 @@
             <el-icon :size="60" color="#409eff"><Cpu /></el-icon>
           </div>
           <div class="detail-info">
-            <h2>{{ currentUav.name }}</h2>
-            <div class="detail-code">编号: {{ currentUav.code }}</div>
-            <div class="status-badge" :class="currentUav.status">
+            <h2>{{ currentUav.model }}</h2>
+            <div class="detail-code">编号: {{ currentUav.uavSn }}</div>
+            <div class="status-badge" :class="currentUav.status.toLowerCase()">
               <span class="status-dot"></span>
               {{ getStatusText(currentUav.status) }}
             </div>
@@ -293,61 +232,88 @@
           <el-tab-pane label="基本信息" name="basic">
             <div class="detail-grid">
               <div class="detail-item">
-                <span class="detail-label">类型</span>
-                <span class="detail-value">{{ getTypeText(currentUav.type) }}</span>
+                <span class="detail-label">设备ID</span>
+                <span class="detail-value">{{ currentUav.id }}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">设备编号</span>
+                <span class="detail-value">{{ currentUav.uavSn }}</span>
               </div>
               <div class="detail-item">
                 <span class="detail-label">型号</span>
                 <span class="detail-value">{{ currentUav.model }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">制造商</span>
-                <span class="detail-value">{{ currentUav.manufacturer }}</span>
+                <span class="detail-label">所有者ID</span>
+                <span class="detail-value">{{ currentUav.ownerId || '-' }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-label">最大载荷</span>
-                <span class="detail-value">{{ currentUav.maxPayload }} kg</span>
+                <span class="detail-label">状态</span>
+                <el-tag :type="getStatusTagType(currentUav.status)" size="small">
+                  {{ getStatusText(currentUav.status) }}
+                </el-tag>
               </div>
               <div class="detail-item">
-                <span class="detail-label">最大航程</span>
-                <span class="detail-value">{{ currentUav.maxRange }} km</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">飞行时长</span>
-                <span class="detail-value">{{ currentUav.flightHours }} h</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">当前位置</span>
-                <span class="detail-value">{{ currentUav.location }}</span>
-              </div>
-              <div class="detail-item">
-                <span class="detail-label">最后在线</span>
-                <span class="detail-value">{{ currentUav.lastOnline }}</span>
+                <span class="detail-label">创建时间</span>
+                <span class="detail-value">{{ currentUav.createTime }}</span>
               </div>
             </div>
           </el-tab-pane>
           <el-tab-pane label="实时数据" name="realtime">
             <div class="realtime-data">
               <div class="data-item">
+                <div class="data-label">连接状态</div>
+                <div class="data-status" :class="websocketConnected ? 'connected' : 'disconnected'">
+                  {{ websocketConnected ? '已连接' : '未连接' }}
+                </div>
+              </div>
+              <div class="data-item">
                 <div class="data-label">电池电量</div>
-                <el-progress
-                  type="circle"
-                  :percentage="currentUav.battery"
-                  :color="getBatteryColor(currentUav.battery)"
-                  :width="100"
-                />
+                <div class="data-value">{{ realtimeData.battery || '--' }} <span>%</span></div>
               </div>
               <div class="data-item">
                 <div class="data-label">飞行高度</div>
-                <div class="data-value">{{ currentUav.altitude }} <span>m</span></div>
+                <div class="data-value">{{ realtimeData.altitude || '--' }} <span>m</span></div>
               </div>
               <div class="data-item">
                 <div class="data-label">飞行速度</div>
-                <div class="data-value">{{ currentUav.speed }} <span>m/s</span></div>
+                <div class="data-value">{{ realtimeData.speed || '--' }} <span>m/s</span></div>
               </div>
-              <div class="data-item">
-                <div class="data-label">信号强度</div>
-                <div class="data-value">{{ currentUav.signalStrength }} <span>%</span></div>
+            </div>
+          </el-tab-pane>
+          <el-tab-pane label="历史轨迹" name="history">
+            <div class="history-panel">
+              <div class="history-filter">
+                <el-date-picker
+                  v-model="startDate"
+                  type="datetime"
+                  placeholder="开始时间"
+                  style="width: 200px"
+                />
+                <el-date-picker
+                  v-model="endDate"
+                  type="datetime"
+                  placeholder="结束时间"
+                  style="width: 200px"
+                />
+                <el-button type="primary" @click="fetchHistory">查询轨迹</el-button>
+              </div>
+              <div class="trajectory-list">
+                <el-timeline>
+                  <el-timeline-item
+                    v-for="(point, index) in trajectoryPoints"
+                    :key="index"
+                    :timestamp="point.time"
+                  >
+                    <el-card>
+                      <div class="trajectory-info">
+                        <div>位置: {{ point.latitude }}, {{ point.longitude }}</div>
+                        <div>高度: {{ point.altitude }}m</div>
+                        <div>速度: {{ point.speed }}m/s</div>
+                      </div>
+                    </el-card>
+                  </el-timeline-item>
+                </el-timeline>
               </div>
             </div>
           </el-tab-pane>
@@ -358,8 +324,9 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive } from 'vue'
+import { ref, computed, reactive, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import axios from 'axios'
 import {
   Plus,
   Upload,
@@ -377,7 +344,6 @@ import {
 
 const searchQuery = ref('')
 const filterStatus = ref('')
-const filterType = ref('')
 const viewMode = ref('card')
 const tableLoading = ref(false)
 const dialogVisible = ref(false)
@@ -386,154 +352,78 @@ const dialogType = ref('add')
 const uavFormRef = ref(null)
 const currentUav = ref(null)
 const activeTab = ref('basic')
+const currentPage = ref(1)
+const pageSize = ref(10)
+const totalUavs = ref(0)
+
+const startDate = ref('')
+const endDate = ref('')
+const trajectoryPoints = ref([])
+
+let websocket = null
+const websocketConnected = ref(false)
+const realtimeData = reactive({
+  battery: null,
+  altitude: null,
+  speed: null
+})
 
 const uavForm = reactive({
-  code: '',
-  name: '',
-  type: '',
+  id: null,
+  uavSn: '',
   model: '',
-  manufacturer: '',
-  maxPayload: 0,
-  maxRange: 0,
-  status: 'offline',
-  remark: ''
+  ownerId: null,
+  status: 'OFFLINE'
 })
 
 const uavRules = {
-  code: [
+  uavSn: [
     { required: true, message: '请输入设备编号', trigger: 'blur' }
   ],
-  name: [
-    { required: true, message: '请输入无人机名称', trigger: 'blur' }
+  model: [
+    { required: true, message: '请输入型号', trigger: 'blur' }
   ],
-  type: [
-    { required: true, message: '请选择类型', trigger: 'change' }
+  status: [
+    { required: true, message: '请选择状态', trigger: 'change' }
   ]
 }
 
-const statistics = ref([
-  {
-    label: '在线无人机',
-    value: 12,
-    icon: Cpu,
-    bgColor: 'rgba(103, 194, 58, 0.1)',
-    color: '#67c23a'
-  },
-  {
-    label: '离线设备',
-    value: 3,
-    icon: Cpu,
-    bgColor: 'rgba(245, 108, 108, 0.1)',
-    color: '#f56c6c'
-  },
-  {
-    label: '维护中',
-    value: 2,
-    icon: Setting,
-    bgColor: 'rgba(230, 162, 60, 0.1)',
-    color: '#e6a23c'
-  },
-  {
-    label: '总飞行时长',
-    value: '324.5h',
-    icon: Timer,
-    bgColor: 'rgba(64, 158, 255, 0.1)',
-    color: '#409eff'
-  }
-])
+const uavs = ref([])
 
-const uavs = ref([
-  {
-    id: 1,
-    code: 'UAV-001',
-    name: '环境监测一号',
-    type: 'multirotor',
-    model: 'M600 Pro',
-    manufacturer: '大疆创新',
-    maxPayload: 6.0,
-    maxRange: 8,
-    status: 'online',
-    battery: 85,
-    flightHours: 45.5,
-    location: '39.9°N, 116.4°E',
-    lastOnline: '2024-01-15 10:30:25',
-    altitude: 120,
-    speed: 15,
-    signalStrength: 95
-  },
-  {
-    id: 2,
-    code: 'UAV-002',
-    name: '物资配送二号',
-    type: 'fixedwing',
-    model: 'Falcon 8',
-    manufacturer: 'Ascending Technologies',
-    maxPayload: 3.0,
-    maxRange: 15,
-    status: 'online',
-    battery: 72,
-    flightHours: 32.0,
-    location: '39.8°N, 116.5°E',
-    lastOnline: '2024-01-15 10:28:00',
-    altitude: 200,
-    speed: 25,
-    signalStrength: 88
-  },
-  {
-    id: 3,
-    code: 'UAV-003',
-    name: '应急救援三号',
-    type: 'multirotor',
-    model: 'M210 RTK',
-    manufacturer: '大疆创新',
-    maxPayload: 2.5,
-    maxRange: 5,
-    status: 'maintenance',
-    battery: 0,
-    flightHours: 58.2,
-    location: '机库 A',
-    lastOnline: '2024-01-14 18:00:00',
-    altitude: 0,
-    speed: 0,
-    signalStrength: 0
-  },
-  {
-    id: 4,
-    code: 'UAV-004',
-    name: '航拍巡查四号',
-    type: 'helicopter',
-    model: 'S1000+',
-    manufacturer: '大疆创新',
-    maxPayload: 4.0,
-    maxRange: 6,
-    status: 'offline',
-    battery: 35,
-    flightHours: 28.7,
-    location: '机库 B',
-    lastOnline: '2024-01-13 12:00:00',
-    altitude: 0,
-    speed: 0,
-    signalStrength: 0
-  },
-  {
-    id: 5,
-    code: 'UAV-005',
-    name: '精准农业五号',
-    type: 'fixedwing',
-    model: 'eBee X',
-    manufacturer: 'senseFly',
-    maxPayload: 1.5,
-    maxRange: 45,
-    status: 'online',
-    battery: 91,
-    flightHours: 76.3,
-    location: '39.7°N, 116.6°E',
-    lastOnline: '2024-01-15 10:35:00',
-    altitude: 150,
-    speed: 20,
-    signalStrength: 92
-  }
-])
+const statistics = computed(() => {
+  const idleCount = uavs.value.filter(u => u.status === 'IDLE').length
+  const inUseCount = uavs.value.filter(u => u.status === 'IN_USE').length
+  return [
+    {
+      label: '总设备数',
+      value: uavs.value.length,
+      icon: Cpu,
+      bgColor: 'rgba(64, 158, 255, 0.1)',
+      color: '#409eff'
+    },
+    {
+      label: '闲置中',
+      value: idleCount,
+      icon: Timer,
+      bgColor: 'rgba(103, 194, 58, 0.1)',
+      color: '#67c23a'
+    },
+    {
+      label: '使用中',
+      value: inUseCount,
+      icon: Setting,
+      bgColor: 'rgba(230, 162, 60, 0.1)',
+      color: '#e6a23c'
+    },
+    {
+      label: '使用率',
+      value: uavs.value.length > 0 ? Math.round(inUseCount / uavs.value.length * 100) + '%' : '0%',
+      icon: Cpu,
+      bgColor: 'rgba(144, 147, 153, 0.1)',
+      color: '#909399'
+    }
+  ]
+})
 
 const filteredUavs = computed(() => {
   let result = uavs.value
@@ -541,8 +431,8 @@ const filteredUavs = computed(() => {
   if (searchQuery.value) {
     const query = searchQuery.value.toLowerCase()
     result = result.filter(uav => 
-      uav.code.toLowerCase().includes(query) ||
-      uav.name.toLowerCase().includes(query)
+      uav.uavSn.toLowerCase().includes(query) ||
+      uav.model.toLowerCase().includes(query)
     )
   }
   
@@ -550,51 +440,109 @@ const filteredUavs = computed(() => {
     result = result.filter(uav => uav.status === filterStatus.value)
   }
   
-  if (filterType.value) {
-    result = result.filter(uav => uav.type === filterType.value)
-  }
-  
   return result
 })
 
 const getStatusText = (status) => {
   const texts = {
-    online: '在线',
-    offline: '离线',
-    maintenance: '维护中'
+    IDLE: '闲置中',
+    IN_USE: '使用中'
   }
   return texts[status] || status
 }
 
-const getTypeText = (type) => {
-  const texts = {
-    multirotor: '多旋翼',
-    fixedwing: '固定翼',
-    helicopter: '直升机'
+const getStatusTagType = (status) => {
+  const types = {
+    IDLE: 'success',
+    IN_USE: 'warning'
   }
-  return texts[type] || type
+  return types[status] || ''
 }
 
-const getBatteryColor = (percentage) => {
-  if (percentage >= 80) return '#67c23a'
-  if (percentage >= 50) return '#e6a23c'
-  if (percentage >= 20) return '#f56c6c'
-  return '#909399'
+const formatTime = (time) => {
+  if (!time) return '-'
+  return time.replace('T', ' ')
+}
+
+const connectWebSocket = () => {
+  if (websocket && websocket.readyState === WebSocket.OPEN) return
+  
+  websocket = new WebSocket('ws://localhost:8080/ws/uav')
+  
+  websocket.onopen = () => {
+    websocketConnected.value = true
+    console.log('WebSocket connected')
+  }
+  
+  websocket.onmessage = (event) => {
+    try {
+      const data = JSON.parse(event.data)
+      Object.assign(realtimeData, data)
+    } catch (error) {
+      console.error('WebSocket message parse error:', error)
+    }
+  }
+  
+  websocket.onerror = (error) => {
+    console.error('WebSocket error:', error)
+  }
+  
+  websocket.onclose = () => {
+    websocketConnected.value = false
+    console.log('WebSocket disconnected')
+  }
+}
+
+const fetchUavs = async () => {
+  tableLoading.value = true
+  try {
+    const response = await axios.get('/api/uavs', {
+      params: {
+        page: currentPage.value,
+        size: pageSize.value
+      }
+    })
+    if (response.data && response.data.code === 200) {
+      uavs.value = response.data.data || []
+      totalUavs.value = response.data.total || uavs.value.length
+    }
+  } catch (error) {
+    console.error('获取无人机列表失败:', error)
+    ElMessage.error('获取无人机列表失败')
+  } finally {
+    tableLoading.value = false
+  }
+}
+
+const fetchHistory = async () => {
+  if (!currentUav.value) return
+  
+  try {
+    const response = await axios.get(`/api/uavs/${currentUav.value.id}/trajectory`, {
+      params: {
+        start: startDate.value,
+        end: endDate.value
+      }
+    })
+    if (response.data && response.data.code === 200) {
+      trajectoryPoints.value = response.data.data || []
+    }
+  } catch (error) {
+    console.error('获取历史轨迹失败:', error)
+    ElMessage.error('获取历史轨迹失败')
+  }
 }
 
 const handleSearch = () => {
-  ElMessage.success('搜索完成')
+  currentPage.value = 1
 }
 
 const handleAdd = () => {
   dialogType.value = 'add'
   Object.keys(uavForm).forEach(key => {
-    if (key !== 'maxPayload' && key !== 'maxRange') {
-      uavForm[key] = key === 'status' ? 'offline' : ''
-    } else {
-      uavForm[key] = 0
-    }
+    uavForm[key] = key === 'status' ? 'IDLE' : ''
   })
+  uavForm.ownerId = null
   dialogVisible.value = true
 }
 
@@ -606,13 +554,15 @@ const handleEdit = (row) => {
 
 const handleView = (row) => {
   currentUav.value = row
+  trajectoryPoints.value = []
+  connectWebSocket()
   viewDialogVisible.value = true
 }
 
 const handleDelete = async (row) => {
   try {
     await ElMessageBox.confirm(
-      `确定要删除无人机 "${row.name}" 吗？此操作不可恢复。`,
+      `确定要删除无人机 "${row.model}" 吗？此操作不可恢复。`,
       '删除确认',
       {
         confirmButtonText: '确定删除',
@@ -620,23 +570,44 @@ const handleDelete = async (row) => {
         type: 'warning'
       }
     )
+    await axios.delete(`/api/uavs/${row.id}`)
     ElMessage.success('无人机删除成功')
-  } catch {
-    // 用户取消
+    await fetchUavs()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error('删除失败')
+    }
   }
 }
 
 const handleSubmit = async () => {
   if (!uavFormRef.value) return
   
-  await uavFormRef.value.validate((valid) => {
+  await uavFormRef.value.validate(async (valid) => {
     if (valid) {
-      if (dialogType.value === 'add') {
-        ElMessage.success('无人机添加成功')
-      } else {
-        ElMessage.success('无人机信息更新成功')
+      try {
+        if (dialogType.value === 'add') {
+          await axios.post('/api/uavs', {
+            uavSn: uavForm.uavSn,
+            model: uavForm.model,
+            ownerId: uavForm.ownerId,
+            status: uavForm.status
+          })
+          ElMessage.success('无人机添加成功')
+        } else {
+          await axios.put(`/api/uavs/${uavForm.id}`, {
+            uavSn: uavForm.uavSn,
+            model: uavForm.model,
+            ownerId: uavForm.ownerId,
+            status: uavForm.status
+          })
+          ElMessage.success('无人机信息更新成功')
+        }
+        dialogVisible.value = false
+        await fetchUavs()
+      } catch (error) {
+        ElMessage.error(error.response?.data?.message || '操作失败')
       }
-      dialogVisible.value = false
     }
   })
 }
@@ -646,12 +617,28 @@ const handleBatchImport = () => {
 }
 
 const handleRefresh = () => {
-  tableLoading.value = true
-  setTimeout(() => {
-    tableLoading.value = false
-    ElMessage.success('数据刷新成功')
-  }, 1000)
+  currentPage.value = 1
+  fetchUavs()
 }
+
+const handleSizeChange = (val) => {
+  pageSize.value = val
+  currentPage.value = 1
+}
+
+const handleCurrentChange = (val) => {
+  currentPage.value = val
+}
+
+onMounted(() => {
+  fetchUavs()
+})
+
+onUnmounted(() => {
+  if (websocket) {
+    websocket.close()
+  }
+})
 </script>
 
 <style scoped>
@@ -823,17 +810,12 @@ const handleRefresh = () => {
   font-weight: 500;
 }
 
-.status-badge.online {
+.status-badge.idle {
   background: rgba(103, 194, 58, 0.15);
   color: var(--success-color);
 }
 
-.status-badge.offline {
-  background: rgba(245, 108, 108, 0.15);
-  color: var(--danger-color);
-}
-
-.status-badge.maintenance {
+.status-badge.in_use {
   background: rgba(230, 162, 60, 0.15);
   color: var(--warning-color);
 }
@@ -844,17 +826,14 @@ const handleRefresh = () => {
   border-radius: 50%;
 }
 
-.status-dot.online {
+.status-dot.idle {
   background: var(--success-color);
   box-shadow: 0 0 6px var(--success-color);
 }
 
-.status-dot.offline {
-  background: var(--danger-color);
-}
-
-.status-dot.maintenance {
+.status-dot.in_use {
   background: var(--warning-color);
+  box-shadow: 0 0 6px var(--warning-color);
 }
 
 .uav-name {
@@ -918,6 +897,12 @@ const handleRefresh = () => {
   font-family: 'Courier New', monospace;
   font-weight: 600;
   color: var(--primary-color);
+}
+
+.pagination-container {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .uav-detail {
@@ -1009,6 +994,44 @@ const handleRefresh = () => {
   font-size: 14px;
   color: var(--text-secondary);
   font-weight: 400;
+}
+
+.data-status {
+  font-size: 20px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+}
+
+.data-status.connected {
+  color: var(--success-color);
+  background: rgba(103, 194, 58, 0.15);
+}
+
+.data-status.disconnected {
+  color: var(--danger-color);
+  background: rgba(245, 108, 108, 0.15);
+}
+
+.history-panel {
+  padding: 10px;
+}
+
+.history-filter {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.trajectory-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.trajectory-info {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 
 @media (max-width: 1200px) {

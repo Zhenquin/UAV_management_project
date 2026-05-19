@@ -1,13 +1,14 @@
 package com.uav.uav_management.service.impl;
 
+import com.uav.uav_management.entity.FlightTrajectory;
 import com.uav.uav_management.entity.UavData;
 import com.uav.uav_management.manager.UavDataManager;
+import com.uav.uav_management.service.FlightTrajectoryService;
 import com.uav.uav_management.service.UavDataService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -19,10 +20,10 @@ public class UavDataServiceImpl implements UavDataService {
     private UavDataManager uavDataManager;
 
     @Autowired
-    private SimpMessagingTemplate messagingTemplate;
+    private ObjectMapper objectMapper;
 
     @Autowired
-    private ObjectMapper objectMapper;
+    private FlightTrajectoryService flightTrajectoryService;
 
     @Override
     public void processUavData(UavData uavData) {
@@ -35,15 +36,10 @@ public class UavDataServiceImpl implements UavDataService {
             
             log.info("[Service] 调用 UavDataManager.updateUavData() - SN: {}", uavData.getUavSn());
             uavDataManager.updateUavData(uavData.getUavSn(), json);
-            log.info("[Service] 数据存储成功 - SN: {}", uavData.getUavSn());
+            log.info("[Service] 实时数据存储成功 - SN: {}", uavData.getUavSn());
             
-            String specificDestination = "/topic/uav/" + uavData.getUavSn() + "/data";
-            log.info("[WebSocket] 发送到特定主题 - 目标: {}", specificDestination);
-            messagingTemplate.convertAndSend(specificDestination, json);
-            
-            String allDestination = "/topic/uav/all/data";
-            log.info("[WebSocket] 发送到全局主题 - 目标: {}", allDestination);
-            messagingTemplate.convertAndSend(allDestination, json);
+            log.info("[Service] 持久化轨迹数据 - SN: {}", uavData.getUavSn());
+            saveTrajectory(uavData);
             
             log.info("[Service] 数据处理完成 - SN: {}", uavData.getUavSn());
         } catch (JsonProcessingException e) {
@@ -52,6 +48,25 @@ public class UavDataServiceImpl implements UavDataService {
         } catch (Exception e) {
             log.error("[Service] 数据处理异常 - SN: {}, 错误: {}", uavData.getUavSn(), e.getMessage(), e);
             throw e;
+        }
+    }
+
+    private void saveTrajectory(UavData uavData) {
+        FlightTrajectory trajectory = new FlightTrajectory();
+        trajectory.setUavSn(uavData.getUavSn());
+        trajectory.setRecordTime(uavData.getUpdateTime());
+        trajectory.setLatitude(uavData.getLatitude());
+        trajectory.setLongitude(uavData.getLongitude());
+        trajectory.setAltitude(uavData.getAltitude());
+        trajectory.setSpeed(uavData.getFlightSpeed());
+        trajectory.setBattery(uavData.getBattery());
+        trajectory.setFlightStatus("NORMAL");
+        
+        boolean saved = flightTrajectoryService.insert(trajectory);
+        if (saved) {
+            log.debug("[Service] 轨迹数据保存成功 - SN: {}", uavData.getUavSn());
+        } else {
+            log.warn("[Service] 轨迹数据保存失败 - SN: {}", uavData.getUavSn());
         }
     }
 

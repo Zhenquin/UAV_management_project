@@ -3,8 +3,11 @@ package com.uav.uav_management.controller;
 import com.uav.uav_management.common.BusinessException;
 import com.uav.uav_management.common.ErrorCode;
 import com.uav.uav_management.common.Result;
+import com.uav.uav_management.dto.AirspaceZoneDTO;
 import com.uav.uav_management.entity.AirspaceZone;
 import com.uav.uav_management.service.AirspaceZoneService;
+import org.locationtech.jts.geom.MultiPolygon;
+import org.locationtech.jts.io.geojson.GeoJsonReader;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,14 +21,14 @@ public class AirspaceZoneController {
     private AirspaceZoneService airspaceZoneService;
 
     @GetMapping
-    public Result<List<AirspaceZone>> findAll() {
-        List<AirspaceZone> list = airspaceZoneService.findAll();
+    public Result<List<AirspaceZoneDTO>> findAll() {
+        List<AirspaceZoneDTO> list = airspaceZoneService.findAllWithGeoJson();
         return Result.success(list);
     }
 
     @GetMapping("/{id}")
-    public Result<AirspaceZone> findById(@PathVariable Long id) {
-        AirspaceZone airspace = airspaceZoneService.findById(id);
+    public Result<AirspaceZoneDTO> findById(@PathVariable Long id) {
+        AirspaceZoneDTO airspace = airspaceZoneService.findByIdWithGeoJson(id);
         if (airspace == null) {
             throw new BusinessException(ErrorCode.DATA_NOT_FOUND, "空域区域不存在");
         }
@@ -50,7 +53,22 @@ public class AirspaceZoneController {
     }
 
     @PostMapping
-    public Result<Boolean> insert(@RequestBody AirspaceZone airspaceZone) {
+    public Result<Boolean> insert(@RequestBody AirspaceZoneDTO dto) {
+        AirspaceZone airspaceZone = new AirspaceZone();
+        airspaceZone.setName(dto.getName());
+        airspaceZone.setMinAlt(dto.getMinAlt());
+        airspaceZone.setMaxAlt(dto.getMaxAlt());
+        airspaceZone.setApplicationStatus(AirspaceZone.ApplicationStatus.valueOf(dto.getApplicationStatus()));
+        
+        if (dto.getGeojson() != null && !dto.getGeojson().isEmpty()) {
+            try {
+                GeoJsonReader reader = new GeoJsonReader();
+                airspaceZone.setGeom((MultiPolygon) reader.read(dto.getGeojson()));
+            } catch (Exception e) {
+                throw new BusinessException(ErrorCode.PARAM_ERROR, "GeoJSON格式错误");
+            }
+        }
+        
         boolean result = airspaceZoneService.insert(airspaceZone);
         if (!result) {
             throw new BusinessException(ErrorCode.DATA_UPDATE_FAILED, "新增空域区域失败");
@@ -58,8 +76,27 @@ public class AirspaceZoneController {
         return Result.success(true);
     }
 
-    @PutMapping
-    public Result<Boolean> update(@RequestBody AirspaceZone airspaceZone) {
+    @PutMapping("/{id}")
+    public Result<Boolean> update(@PathVariable Long id, @RequestBody AirspaceZoneDTO dto) {
+        AirspaceZone airspaceZone = airspaceZoneService.findById(id);
+        if (airspaceZone == null) {
+            throw new BusinessException(ErrorCode.DATA_NOT_FOUND, "空域区域不存在");
+        }
+        
+        airspaceZone.setName(dto.getName());
+        airspaceZone.setMinAlt(dto.getMinAlt());
+        airspaceZone.setMaxAlt(dto.getMaxAlt());
+        airspaceZone.setApplicationStatus(AirspaceZone.ApplicationStatus.valueOf(dto.getApplicationStatus()));
+        
+        if (dto.getGeojson() != null && !dto.getGeojson().isEmpty()) {
+            try {
+                GeoJsonReader reader = new GeoJsonReader();
+                airspaceZone.setGeom((MultiPolygon) reader.read(dto.getGeojson()));
+            } catch (Exception e) {
+                throw new BusinessException(ErrorCode.PARAM_ERROR, "GeoJSON格式错误");
+            }
+        }
+        
         boolean result = airspaceZoneService.update(airspaceZone);
         if (!result) {
             throw new BusinessException(ErrorCode.DATA_UPDATE_FAILED, "更新空域区域失败");

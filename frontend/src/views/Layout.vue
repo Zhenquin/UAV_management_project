@@ -39,14 +39,10 @@
           <el-menu-item index="/home/mission/schedule">任务调度</el-menu-item>
         </el-sub-menu>
         
-        <el-sub-menu index="airspace">
-          <template #title>
-            <el-icon><Location /></el-icon>
-            <span>空域管理</span>
-          </template>
-          <el-menu-item index="/home/airspace/zones">空域划分</el-menu-item>
-          <el-menu-item index="/home/airspace/restriction">禁飞区管理</el-menu-item>
-        </el-sub-menu>
+        <el-menu-item index="/home/airspace">
+          <el-icon><Location /></el-icon>
+          <span>空域管理</span>
+        </el-menu-item>
         
         <el-menu-item index="/home/monitor">
           <el-icon><Monitor /></el-icon>
@@ -167,6 +163,7 @@ const currentRoute = computed(() => {
     '/home/index': '',
     '/home/user': '用户管理',
     '/home/uav': '无人机管理',
+    '/home/airspace': '空域管理',
     '/home/monitor': '实时监控',
     '/home/analysis': '数据分析',
     '/home/settings': '系统设置'

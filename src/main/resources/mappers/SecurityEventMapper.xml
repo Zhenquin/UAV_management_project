@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.uav_management.mapper.SecurityEventMapper">
+    <resultMap id="eventMap" type="com.uav.uav_management.entity.SecurityEvent">
+        <id column="id" property="id"/>
+        <result column="schedule_id" property="scheduleId"/>
+        <result column="uav_sn" property="uavSn"/>
+        <result column="event_time" property="eventTime"/>
+        <result column="event_type" property="eventType"/>
+        <result column="event_level" property="eventLevel"/>
+        <result column="description" property="description"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="handled" property="handled"/>
+        <result column="handle_note" property="handleNote"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="eventMap">
+        SELECT * FROM security_event ORDER BY event_time DESC
+    </select>
+
+    <select id="findById" resultMap="eventMap">
+        SELECT * FROM security_event WHERE id = #{id}
+    </select>
+
+    <select id="findByScheduleId" resultMap="eventMap">
+        SELECT * FROM security_event WHERE schedule_id = #{scheduleId} ORDER BY event_time DESC
+    </select>
+
+    <select id="findByUavSn" resultMap="eventMap">
+        SELECT * FROM security_event WHERE uav_sn = #{uavSn} ORDER BY event_time DESC
+    </select>
+
+    <select id="findByEventType" resultMap="eventMap">
+        SELECT * FROM security_event WHERE event_type = #{eventType} ORDER BY event_time DESC
+    </select>
+
+    <select id="findByHandled" resultMap="eventMap">
+        SELECT * FROM security_event WHERE handled = #{handled} ORDER BY event_time DESC
+    </select>
+
+    <select id="findByTimeRange" resultMap="eventMap">
+        SELECT * FROM security_event 
+        WHERE event_time BETWEEN #{startTime} AND #{endTime} 
+        ORDER BY event_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.uav.uav_management.entity.SecurityEvent" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO security_event (schedule_id, uav_sn, event_time, event_type, event_level, description, latitude, longitude, handled, handle_note)
+        VALUES (#{scheduleId}, #{uavSn}, #{eventTime}, #{eventType}, #{eventLevel}, #{description}, #{latitude}, #{longitude}, #{handled}, #{handleNote})
+    </insert>
+
+    <update id="update" parameterType="com.uav.uav_management.entity.SecurityEvent">
+        UPDATE security_event
+        SET schedule_id = #{scheduleId}, uav_sn = #{uavSn}, event_time = #{eventTime}, 
+            event_type = #{eventType}, event_level = #{eventLevel}, description = #{description},
+            latitude = #{latitude}, longitude = #{longitude}, handled = #{handled}, handle_note = #{handleNote}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM security_event WHERE id = #{id}
+    </delete>
+</mapper>

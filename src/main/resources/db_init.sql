@@ -7,6 +7,9 @@ USE uav_management;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- 删除现有表（如果存在）
+DROP TABLE IF EXISTS security_event;
+DROP TABLE IF EXISTS flight_statistics;
+DROP TABLE IF EXISTS flight_trajectory;
 DROP TABLE IF EXISTS flight_schedule;
 DROP TABLE IF EXISTS mission_airspace;
 DROP TABLE IF EXISTS flight_mission;
@@ -94,5 +97,59 @@ INSERT INTO sys_user (username, password, email, role) VALUES
 INSERT INTO uav_device (uav_sn, model, owner_id, status) VALUES
 ('UAV-ALPHA-001', 'DJI-M300-RTK', 1, 'IDLE'),
 ('UAV-BETA-002', 'FPV-CUSTOM-X', 1, 'IDLE');
+
+-- 7. 飞行轨迹历史表 (flight_trajectory)
+CREATE TABLE `flight_trajectory` (
+  `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+  `schedule_id` BIGINT COMMENT '关联的任务排班ID',
+  `uav_sn` VARCHAR(50) NOT NULL COMMENT '无人机序列号',
+  `record_time` DATETIME NOT NULL COMMENT '记录时间',
+  `latitude` DOUBLE NOT NULL COMMENT '纬度',
+  `longitude` DOUBLE NOT NULL COMMENT '经度',
+  `altitude` DOUBLE COMMENT '高度(米)',
+  `speed` DOUBLE COMMENT '速度(m/s)',
+  `heading` DOUBLE COMMENT '航向角',
+  `battery` INT COMMENT '电池电量(%)',
+  `flight_status` VARCHAR(20) DEFAULT 'NORMAL' COMMENT '飞行状态(NORMAL/WARNING/ALARM)',
+  INDEX `idx_schedule` (`schedule_id`),
+  INDEX `idx_uav_sn` (`uav_sn`),
+  INDEX `idx_record_time` (`record_time`),
+  CONSTRAINT `fk_trajectory_schedule` FOREIGN KEY (`schedule_id`) REFERENCES `flight_schedule` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='飞行轨迹历史表';
+
+-- 8. 飞行统计汇总表 (flight_statistics)
+CREATE TABLE `flight_statistics` (
+  `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+  `stat_date` DATE NOT NULL COMMENT '统计日期',
+  `stat_type` ENUM('DAILY', 'WEEKLY', 'MONTHLY') NOT NULL COMMENT '统计类型',
+  `total_flights` INT DEFAULT 0 COMMENT '总飞行次数',
+  `total_flight_time` INT DEFAULT 0 COMMENT '总飞行时长(分钟)',
+  `completed_missions` INT DEFAULT 0 COMMENT '完成任务数',
+  `cancelled_missions` INT DEFAULT 0 COMMENT '取消任务数',
+  `avg_battery_usage` DECIMAL(5,2) COMMENT '平均电池消耗(%)',
+  `total_uavs_used` INT DEFAULT 0 COMMENT '使用的无人机数量',
+  `total_pilots_active` INT DEFAULT 0 COMMENT '活跃飞行员数',
+  UNIQUE KEY `uk_stat_date_type` (`stat_date`, `stat_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='飞行统计汇总表';
+
+-- 9. 安全事件记录表 (security_event)
+CREATE TABLE `security_event` (
+  `id` BIGINT AUTO_INCREMENT PRIMARY KEY,
+  `schedule_id` BIGINT COMMENT '关联的任务排班ID',
+  `uav_sn` VARCHAR(50) NOT NULL COMMENT '无人机序列号',
+  `event_time` DATETIME NOT NULL COMMENT '事件时间',
+  `event_type` ENUM('LOW_BATTERY', 'FLIGHT_ZONE_VIOLATION', 'SPEED_EXCEEDED', 'ALTITUDE_EXCEEDED', 'CONNECTION_LOST', 'OTHER') NOT NULL COMMENT '事件类型',
+  `event_level` ENUM('WARNING', 'ALERT', 'CRITICAL') NOT NULL COMMENT '事件级别',
+  `description` TEXT COMMENT '事件描述',
+  `latitude` DOUBLE COMMENT '发生位置-纬度',
+  `longitude` DOUBLE COMMENT '发生位置-经度',
+  `handled` BOOLEAN DEFAULT FALSE COMMENT '是否已处理',
+  `handle_note` TEXT COMMENT '处理备注',
+  INDEX `idx_schedule` (`schedule_id`),
+  INDEX `idx_uav_sn` (`uav_sn`),
+  INDEX `idx_event_time` (`event_time`),
+  INDEX `idx_event_type` (`event_type`),
+  CONSTRAINT `fk_event_schedule` FOREIGN KEY (`schedule_id`) REFERENCES `flight_schedule` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='安全事件记录表';
 
 -- 注意：密码使用明文，生产环境请使用加密存储

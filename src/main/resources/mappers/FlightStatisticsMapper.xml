@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.uav_management.mapper.FlightStatisticsMapper">
+    <resultMap id="statisticsMap" type="com.uav.uav_management.entity.FlightStatistics">
+        <id column="id" property="id"/>
+        <result column="stat_date" property="statDate"/>
+        <result column="stat_type" property="statType"/>
+        <result column="total_flights" property="totalFlights"/>
+        <result column="total_flight_time" property="totalFlightTime"/>
+        <result column="completed_missions" property="completedMissions"/>
+        <result column="cancelled_missions" property="cancelledMissions"/>
+        <result column="avg_battery_usage" property="avgBatteryUsage"/>
+        <result column="total_uavs_used" property="totalUavsUsed"/>
+        <result column="total_pilots_active" property="totalPilotsActive"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="statisticsMap">
+        SELECT * FROM flight_statistics ORDER BY stat_date DESC
+    </select>
+
+    <select id="findById" resultMap="statisticsMap">
+        SELECT * FROM flight_statistics WHERE id = #{id}
+    </select>
+
+    <select id="findByDateAndType" resultMap="statisticsMap">
+        SELECT * FROM flight_statistics WHERE stat_date = #{statDate} AND stat_type = #{statType}
+    </select>
+
+    <select id="findByType" resultMap="statisticsMap">
+        SELECT * FROM flight_statistics WHERE stat_type = #{statType} ORDER BY stat_date DESC
+    </select>
+
+    <select id="findByDateRange" resultMap="statisticsMap">
+        SELECT * FROM flight_statistics 
+        WHERE stat_type = #{statType} AND stat_date BETWEEN #{startDate} AND #{endDate}
+        ORDER BY stat_date ASC
+    </select>
+
+    <insert id="insert" parameterType="com.uav.uav_management.entity.FlightStatistics" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO flight_statistics (stat_date, stat_type, total_flights, total_flight_time, completed_missions, cancelled_missions, avg_battery_usage, total_uavs_used, total_pilots_active)
+        VALUES (#{statDate}, #{statType}, #{totalFlights}, #{totalFlightTime}, #{completedMissions}, #{cancelledMissions}, #{avgBatteryUsage}, #{totalUavsUsed}, #{totalPilotsActive})
+    </insert>
+
+    <update id="update" parameterType="com.uav.uav_management.entity.FlightStatistics">
+        UPDATE flight_statistics
+        SET stat_date = #{statDate}, stat_type = #{statType}, total_flights = #{totalFlights}, 
+            total_flight_time = #{totalFlightTime}, completed_missions = #{completedMissions}, 
+            cancelled_missions = #{cancelledMissions}, avg_battery_usage = #{avgBatteryUsage},
+            total_uavs_used = #{totalUavsUsed}, total_pilots_active = #{totalPilotsActive}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM flight_statistics WHERE id = #{id}
+    </delete>
+</mapper>

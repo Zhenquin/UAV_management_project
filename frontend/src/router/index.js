@@ -4,6 +4,7 @@ import Layout from '@/views/Layout.vue'
 import Home from '@/views/Home.vue'
 import UserManagement from '@/views/UserManagement.vue'
 import UavManagement from '@/views/UavManagement.vue'
+import AirspaceManagement from '@/views/AirspaceManagement.vue'
 
 const routes = [
   {
@@ -38,6 +39,12 @@ const routes = [
         name: 'UavManagement',
         component: UavManagement,
         meta: { title: '无人机管理', icon: 'Cpu' }
+      },
+      {
+        path: 'airspace',
+        name: 'AirspaceManagement',
+        component: AirspaceManagement,
+        meta: { title: '空域管理', icon: 'Location' }
       }
     ]
   }

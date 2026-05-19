@@ -29,9 +29,8 @@
       <el-form
         ref="loginFormRef"
         :model="loginForm"
-        :rules="loginRules"
+        :rules="isLoginMode ? loginRulesForLogin : loginRulesForRegister"
         class="login-form"
-        @keyup.enter="isLoginMode ? handleLogin : handleRegister"
       >
         <template v-if="!isLoginMode">
           <el-form-item prop="username">
@@ -113,7 +112,8 @@
             size="large"
             :loading="loading"
             class="login-button"
-            @click="isLoginMode ? handleLogin : handleRegister"
+            @click="handleSubmit"
+            native-type="button"
           >
             {{ loading ? (isLoginMode ? '登录中...' : '注册中...') : (isLoginMode ? '登 录' : '注 册') }}
           </el-button>
@@ -158,7 +158,18 @@ const loginForm = reactive({
   remember: false
 })
 
-const loginRules = {
+const loginRulesForLogin = {
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 3, max: 20, message: '用户名长度为3-20个字符', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, max: 20, message: '密码长度为6-20个字符', trigger: 'blur' }
+  ]
+}
+
+const loginRulesForRegister = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
     { min: 3, max: 20, message: '用户名长度为3-20个字符', trigger: 'blur' }
@@ -186,72 +197,93 @@ const loginRules = {
   ]
 }
 
-const handleLogin = async () => {
-  if (!loginFormRef.value) return
+const handleSubmit = async () => {
+  console.log('handleSubmit called')
+  console.log('Form ref:', loginFormRef.value)
   
-  await loginFormRef.value.validate(async (valid) => {
+  if (!loginFormRef.value) {
+    console.error('Form reference is null')
+    ElMessage.error('表单初始化失败，请刷新页面')
+    return
+  }
+  
+  loginFormRef.value.validate(async (valid) => {
+    console.log('Validation result:', valid)
     if (valid) {
       loading.value = true
       
       try {
-        const response = await axios.post('/api/users/login', {
-          username: loginForm.username,
-          password: loginForm.password
-        })
-        
-        if (response.data.code === 200) {
-          const data = response.data.data
-          localStorage.setItem('token', data.token)
-          localStorage.setItem('username', data.username)
-          localStorage.setItem('userId', data.id)
-          localStorage.setItem('role', data.role)
-          
-          ElMessage.success('登录成功，欢迎回来！')
-          router.push('/home')
+        if (isLoginMode.value) {
+          await handleLogin()
         } else {
-          ElMessage.error(response.data.message || '登录失败')
+          await handleRegister()
         }
       } catch (error) {
-        console.error('登录失败:', error)
-        ElMessage.error(error.response?.data?.message || '登录失败，请稍后重试')
+        console.error('Submit error:', error)
+        ElMessage.error('操作失败，请稍后重试')
       } finally {
         loading.value = false
       }
+    } else {
+      console.log('Form validation failed')
     }
   })
 }
 
-const handleRegister = async () => {
-  if (!loginFormRef.value) return
+const handleLogin = async () => {
+  console.log('handleLogin called with:', loginForm.username, loginForm.password)
   
-  await loginFormRef.value.validate(async (valid) => {
-    if (valid) {
-      loading.value = true
+  try {
+    const response = await axios.post('/api/users/login', {
+      username: loginForm.username,
+      password: loginForm.password
+    })
+    
+    console.log('Login response:', response)
+    
+    if (response.data && response.data.code === 200) {
+      const data = response.data.data
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('username', data.username)
+      localStorage.setItem('userId', data.id)
+      localStorage.setItem('role', data.role)
       
-      try {
-        const response = await axios.post('/api/users/register', {
-          username: loginForm.username,
-          password: loginForm.password,
-          email: loginForm.email
-        })
-        
-        if (response.data.code === 200) {
-          ElMessage.success('注册成功，请登录！')
-          isLoginMode.value = true
-          loginForm.password = ''
-          loginForm.confirmPassword = ''
-          loginForm.email = ''
-        } else {
-          ElMessage.error(response.data.message || '注册失败')
-        }
-      } catch (error) {
-        console.error('注册失败:', error)
-        ElMessage.error(error.response?.data?.message || '注册失败，请稍后重试')
-      } finally {
-        loading.value = false
-      }
+      ElMessage.success('登录成功，欢迎回来！')
+      router.push('/home')
+    } else {
+      ElMessage.error(response.data?.message || '登录失败')
     }
-  })
+  } catch (error) {
+    console.error('Login error:', error)
+    ElMessage.error(error.response?.data?.message || '登录失败，请检查网络连接')
+  }
+}
+
+const handleRegister = async () => {
+  console.log('handleRegister called')
+  
+  try {
+    const response = await axios.post('/api/users/register', {
+      username: loginForm.username,
+      password: loginForm.password,
+      email: loginForm.email
+    })
+    
+    console.log('Register response:', response)
+    
+    if (response.data && response.data.code === 200) {
+      ElMessage.success('注册成功，请登录！')
+      isLoginMode.value = true
+      loginForm.password = ''
+      loginForm.confirmPassword = ''
+      loginForm.email = ''
+    } else {
+      ElMessage.error(response.data?.message || '注册失败')
+    }
+  } catch (error) {
+    console.error('Register error:', error)
+    ElMessage.error(error.response?.data?.message || '注册失败，请检查网络连接')
+  }
 }
 </script>
 

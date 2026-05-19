@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.uav.uav_management.mapper.FlightTrajectoryMapper">
+    <resultMap id="trajectoryMap" type="com.uav.uav_management.entity.FlightTrajectory">
+        <id column="id" property="id"/>
+        <result column="schedule_id" property="scheduleId"/>
+        <result column="uav_sn" property="uavSn"/>
+        <result column="record_time" property="recordTime"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="altitude" property="altitude"/>
+        <result column="speed" property="speed"/>
+        <result column="heading" property="heading"/>
+        <result column="battery" property="battery"/>
+        <result column="flight_status" property="flightStatus"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="trajectoryMap">
+        SELECT * FROM flight_trajectory ORDER BY record_time DESC
+    </select>
+
+    <select id="findById" resultMap="trajectoryMap">
+        SELECT * FROM flight_trajectory WHERE id = #{id}
+    </select>
+
+    <select id="findByScheduleId" resultMap="trajectoryMap">
+        SELECT * FROM flight_trajectory WHERE schedule_id = #{scheduleId} ORDER BY record_time ASC
+    </select>
+
+    <select id="findByUavSn" resultMap="trajectoryMap">
+        SELECT * FROM flight_trajectory WHERE uav_sn = #{uavSn} ORDER BY record_time DESC
+    </select>
+
+    <select id="findByTimeRange" resultMap="trajectoryMap">
+        SELECT * FROM flight_trajectory 
+        WHERE record_time BETWEEN #{startTime} AND #{endTime} 
+        ORDER BY record_time ASC
+    </select>
+
+    <select id="findByUavSnAndTimeRange" resultMap="trajectoryMap">
+        SELECT * FROM flight_trajectory 
+        WHERE uav_sn = #{uavSn} AND record_time BETWEEN #{startTime} AND #{endTime} 
+        ORDER BY record_time ASC
+    </select>
+
+    <insert id="insert" parameterType="com.uav.uav_management.entity.FlightTrajectory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO flight_trajectory (schedule_id, uav_sn, record_time, latitude, longitude, altitude, speed, heading, battery, flight_status)
+        VALUES (#{scheduleId}, #{uavSn}, #{recordTime}, #{latitude}, #{longitude}, #{altitude}, #{speed}, #{heading}, #{battery}, #{flightStatus})
+    </insert>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM flight_trajectory WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByTimeRange" parameterType="java.time.LocalDateTime">
+        DELETE FROM flight_trajectory WHERE record_time &lt; #{beforeTime}
+    </delete>
+</mapper>
